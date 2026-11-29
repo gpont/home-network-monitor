@@ -97,10 +97,12 @@ export async function startScheduler(config: Config, broadcast: BroadcastFn) {
     broadcast("mtu", result);
   });
 
-  scheduleInterval("ipv6", config.intervals.ping, async () => {
-    const result = await checkIpv6();
-    broadcast("ipv6", result);
-  });
+  if (config.ipv6Enabled) {
+    scheduleInterval("ipv6", config.intervals.ping, async () => {
+      const result = await checkIpv6();
+      broadcast("ipv6", result);
+    });
+  }
 
   scheduleInterval("networkStats", config.intervals.networkStats, async () => {
     const results = await checkNetworkStats();
@@ -160,7 +162,7 @@ async function runAll(
     runDnsChecks(dnsServers).then((r) => broadcast("dns", r)),
     runHttpChecks(config.httpTargets).then((r) => broadcast("http", r)),
     checkPublicIp().then((r) => broadcast("publicIp", r)),
-    checkIpv6().then((r) => broadcast("ipv6", r)),
+    ...(config.ipv6Enabled ? [checkIpv6().then((r) => broadcast("ipv6", r))] : []),
     checkNetworkStats().then((r) => broadcast("networkStats", r)),
     checkDhcp().then((r) => broadcast("dhcp", r)),
     checkInterface().then((r) => broadcast("interface", r)),

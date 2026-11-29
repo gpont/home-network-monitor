@@ -13,6 +13,8 @@ services:
       - DB_PATH=/app/data/monitor.db
       # Optional: comma-separated list of hosts to check SSL certs for
       # - SSL_HOSTS=google.com,cloudflare.com,github.com
+      # Optional: enable IPv6 checks (off by default)
+      # - IPV6_ENABLED=true
       # Optional: iperf3 server address
       # - IPERF3_SERVER=your-server-ip
     # Create a .env file next to docker-compose.yml to customize settings (see .env.example)

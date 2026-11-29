@@ -26,6 +26,7 @@ import {
 import { desc, gte, and, eq } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import { computePingStats } from "../checkers/ping.ts";
+import { loadConfig } from "../config.ts";
 
 export function buildApiRoutes(db: BunSQLiteDatabase<any>) {
   const router = new Hono();
@@ -193,7 +194,11 @@ export function buildApiRoutes(db: BunSQLiteDatabase<any>) {
       publicIp: latestIp[0] ?? null,
       cgnat: latestCgnat[0] ?? null,
       mtu: latestMtu[0] ?? null,
-      ipv6: latestIpv6[0] ?? null,
+      // IPv6 disabled (IPV6_ENABLED != true): report an explicit "disabled" marker so the UI
+      // shows "unknown" instead of raising IPv6 warnings; stale DB rows are ignored.
+      ipv6: loadConfig().ipv6Enabled
+        ? (latestIpv6[0] ?? null)
+        : { type: "ipv6", status: "disabled", value: null, timestamp: Date.now() },
       dhcp: latestDhcp[0] ?? null,
       ssl: latestPerKey(latestSsl, (r) => r.host),
       networkStats: latestPerKey(latestNetStats, (r) => r.interface),

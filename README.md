@@ -124,6 +124,7 @@ nix run github:gpont/home-network-monitor
 | `PORT` | `3201` | HTTP port the dashboard listens on |
 | `DB_PATH` | `/app/data/monitor.db` | Path to the SQLite database inside the container |
 | `SSL_HOSTS` | `google.com,cloudflare.com,github.com` | Comma-separated hostnames for SSL certificate checks |
+| `IPV6_ENABLED` | `false` | Enable IPv6 checks (ping6, `api6.ipify.org` public IPv6). Off by default; set `true` if your network has IPv6 |
 | `IPERF3_SERVER` | — | IP of an iperf3 server for throughput testing (optional) |
 
 Data is stored in `./data/` on the host — history is preserved across container restarts.

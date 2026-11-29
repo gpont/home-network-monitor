@@ -125,7 +125,7 @@ const RULES: DiagnosticRule[] = [
     steps: ["diag.R11.step.0", "diag.R11.step.1", "diag.R11.step.2"],
     condition: s => {
       const p8 = s.ping.find(p => p.target === "8.8.8.8");
-      return p8?.status === "ok" && s.ipv6?.status !== "ok" && s.ipv6 !== null;
+      return p8?.status === "ok" && s.ipv6?.status !== "ok" && s.ipv6?.status !== "disabled" && s.ipv6 !== null;
     },
   },
   {

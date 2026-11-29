@@ -2,6 +2,7 @@ import { db } from "../db/client.ts";
 import { publicIpEvents } from "../db/schema.ts";
 import { now } from "./utils.ts";
 import { desc } from "drizzle-orm";
+import { loadConfig } from "../config.ts";
 
 let lastIpv4: string | null = null;
 let lastIpv6: string | null = null;
@@ -24,7 +25,8 @@ export async function checkPublicIp() {
 
   const [ipv4, ipv6] = await Promise.all([
     fetchIp("https://api.ipify.org"),
-    fetchIp("https://api6.ipify.org"),
+    // IPv6 lookup only when IPV6_ENABLED=true (otherwise it just times out on v4-only networks)
+    loadConfig().ipv6Enabled ? fetchIp("https://api6.ipify.org") : Promise.resolve(null),
   ]);
 
   const changed =

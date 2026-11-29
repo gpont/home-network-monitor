@@ -1,5 +1,7 @@
 export interface Config {
   port: number;
+  /** IPv6 checks (ping6, api6.ipify.org). Off by default; enable with IPV6_ENABLED=true */
+  ipv6Enabled: boolean;
   dbPath: string;
   pingTargets: Array<{ host: string; label: string; ipv6?: boolean }>;
   dnsServers: Array<{ ip: string; label: string }>;
@@ -46,9 +48,15 @@ function parseHttpTargets(env: string | undefined, defaults: string[]) {
   return env.split(",").map(s => s.trim()).filter(Boolean);
 }
 
+function parseBool(env: string | undefined, def: boolean) {
+  if (env === undefined || env.trim() === "") return def;
+  return ["1", "true", "yes", "on"].includes(env.trim().toLowerCase());
+}
+
 export function loadConfig(): Config {
   return {
     port: parseInt(process.env["PORT"] ?? "3201"),
+    ipv6Enabled: parseBool(process.env["IPV6_ENABLED"], false),
     dbPath: process.env["DB_PATH"] ?? "/app/data/monitor.db",
 
     pingTargets: parseTargets(process.env["PING_TARGETS"], [

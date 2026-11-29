@@ -145,10 +145,10 @@ export const CHECKS: CheckDefinition[] = [
       if (isStale(s.interface.timestamp, STALE.s30)) return "stale";
       if (s.interface.ipv6LinkLocal) return "ok";
       // No IPv6 at all (container/host without IPv6) — not actionable
-      if (s.ipv6?.status === "unavailable") return "unknown";
+      if (s.ipv6?.status === "unavailable" || s.ipv6?.status === "disabled") return "unknown";
       return "warn";
     },
-    getFix: s => (!s.interface?.ipv6LinkLocal && s.ipv6?.status !== "unavailable") ? ["check.iface_ipv6_ll.fix.0", "check.iface_ipv6_ll.fix.1"] : null,
+    getFix: s => (!s.interface?.ipv6LinkLocal && s.ipv6?.status !== "unavailable" && s.ipv6?.status !== "disabled") ? ["check.iface_ipv6_ll.fix.0", "check.iface_ipv6_ll.fix.1"] : null,
   },
   {
     id: "iface_arp", layer: 1, name: "check.iface_arp.name", description: "MAC-адрес шлюза есть в ARP таблице",
@@ -712,7 +712,7 @@ export const CHECKS: CheckDefinition[] = [
     staleAfterMs: STALE.s60,
     getValue: s => s.ipv6?.status ?? null,
     getStatus: s => {
-      if (!s.ipv6) return "unknown";
+      if (!s.ipv6 || s.ipv6.status === "disabled") return "unknown";
       return s.ipv6?.status === "ok" ? "ok" : "unknown";
     },
     getFix: () => null,
@@ -800,11 +800,11 @@ export const CHECKS: CheckDefinition[] = [
     staleAfterMs: STALE.s30,
     getValue: s => s.ipv6?.status ?? null,
     getStatus: s => {
-      if (!s.ipv6) return "unknown";
+      if (!s.ipv6 || s.ipv6.status === "disabled") return "unknown";
       if (isStale(s.ipv6.timestamp, STALE.s30)) return "stale";
       return s.ipv6.status === "ok" ? "ok" : "warn";
     },
-    getFix: s => s.ipv6?.status !== "ok" ? ["check.ipv6_global.fix.0", "check.ipv6_global.fix.1", "check.ipv6_global.fix.2"] : null,
+    getFix: s => (s.ipv6?.status !== "ok" && s.ipv6?.status !== "disabled") ? ["check.ipv6_global.fix.0", "check.ipv6_global.fix.1", "check.ipv6_global.fix.2"] : null,
   },
   {
     id: "ntp", layer: 7, name: "check.ntp.name", description: "Системное время синхронизировано — drift < 5s",

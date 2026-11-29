@@ -120,6 +120,14 @@ describe("remapped info checks", () => {
     const s = { ...emptyStatus(), interface: { interfaceName: "en0", status: "up" as const, ipv4: "192.168.1.5", ipv6LinkLocal: null, gatewayIp: "192.168.1.1", gatewayMac: null, connectionType: "dhcp" as const, rxErrors: 0, txErrors: 0, rxDropped: 0, txDropped: 0, timestamp: Date.now() } };
     expect(CHECKS.find(c => c.id === "iface_ipv6_ll")!.getStatus(s)).toBe("warn");
   });
+  test("IPv6 checks return unknown when IPv6 is disabled", () => {
+    const disabled = { type: "ipv6" as const, status: "disabled", value: null, timestamp: Date.now() };
+    const s = { ...emptyStatus(), ipv6: disabled, interface: { interfaceName: "en0", status: "up" as const, ipv4: "192.168.1.5", ipv6LinkLocal: null, gatewayIp: "192.168.1.1", gatewayMac: "aa:bb:cc:dd:ee:ff", connectionType: "dhcp" as const, rxErrors: 0, txErrors: 0, rxDropped: 0, txDropped: 0, timestamp: Date.now() } };
+    for (const id of ["iface_ipv6_ll", "http_ipv6", "ipv6_global"]) {
+      expect(CHECKS.find(c => c.id === id)!.getStatus(s)).toBe("unknown");
+      expect(CHECKS.find(c => c.id === id)!.getFix?.(s) ?? null).toBeNull();
+    }
+  });
   test("iface_ipv6_ll returns ok when IPv6 LL present", () => {
     const s = { ...emptyStatus(), interface: { interfaceName: "en0", status: "up" as const, ipv4: "192.168.1.5", ipv6LinkLocal: "fe80::1", gatewayIp: "192.168.1.1", gatewayMac: null, connectionType: "dhcp" as const, rxErrors: 0, txErrors: 0, rxDropped: 0, txDropped: 0, timestamp: Date.now() } };
     expect(CHECKS.find(c => c.id === "iface_ipv6_ll")!.getStatus(s)).toBe("ok");

@@ -2,6 +2,19 @@ import { describe, test, expect } from "bun:test";
 import { loadConfig } from "./config.ts";
 
 describe("loadConfig", () => {
+  test("ipv6Enabled is false by default", () => {
+    delete process.env.IPV6_ENABLED;
+    expect(loadConfig().ipv6Enabled).toBe(false);
+  });
+
+  test("IPV6_ENABLED=true enables IPv6 checks", () => {
+    process.env.IPV6_ENABLED = "true";
+    expect(loadConfig().ipv6Enabled).toBe(true);
+    process.env.IPV6_ENABLED = "false";
+    expect(loadConfig().ipv6Enabled).toBe(false);
+    delete process.env.IPV6_ENABLED;
+  });
+
   test("uses default ping targets when PING_TARGETS not set", () => {
     delete process.env.PING_TARGETS;
     const config = loadConfig();
