@@ -166,6 +166,7 @@ export function initDb() {
     CREATE INDEX IF NOT EXISTS idx_speedtest_ts ON speedtest_results(timestamp);
     CREATE INDEX IF NOT EXISTS idx_public_ip_ts ON public_ip_events(timestamp);
     CREATE INDEX IF NOT EXISTS idx_network_stats_ts ON network_stats(interface, timestamp);
+    CREATE INDEX IF NOT EXISTS idx_network_stats_timestamp ON network_stats(timestamp);
     CREATE INDEX IF NOT EXISTS idx_ssl_checks_host_ts ON ssl_checks(host, timestamp);
     CREATE INDEX IF NOT EXISTS idx_misc_checks_type_ts ON misc_checks(type, timestamp);
     CREATE INDEX IF NOT EXISTS idx_interface_checks_ts ON interface_checks(timestamp);
