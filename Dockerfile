@@ -1,5 +1,6 @@
 # ─── Stage 1: Build Svelte frontend ─────────────────────────────────────────
-FROM node:20-alpine AS frontend-builder
+# Static assets only: build on the runner's own platform so multi-arch builds do not run npm under QEMU
+FROM --platform=$BUILDPLATFORM node:20-alpine AS frontend-builder
 
 WORKDIR /app
 
